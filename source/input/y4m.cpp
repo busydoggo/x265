@@ -3,6 +3,10 @@
  *
  * Authors: Steve Borho <steve@borho.org>
  *
+ * 读取 Y4M（YUV4MPEG2）格式的原始视频文件
+ * 解析文件头部信息（分辨率、帧率、色彩空间等）
+ * 将视频帧数据提供给 x265 编码器进行编码
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
@@ -20,8 +24,11 @@
  * This program is also available under a commercial proprietary license.
  * For more information, contact us at license @ x265.com.
  *****************************************************************************/
-#define _FILE_OFFSET_BITS 64
+
+// 定义确保支持大文件（>2GB）
+ #define _FILE_OFFSET_BITS 64
 #define _LARGEFILE_SOURCE
+
 #include "y4m.h"
 #include "common.h"
 
@@ -41,6 +48,8 @@
 using namespace X265_NS;
 using namespace std;
 static const char header[] = {'F','R','A','M','E'};
+
+// 初始化阶段
 Y4MInput::Y4MInput(InputFileInfo& info, bool alpha, int format)
 {
     for (int i = 0; i < QUEUE_SIZE; i++)
@@ -58,6 +67,7 @@ Y4MInput::Y4MInput(InputFileInfo& info, bool alpha, int format)
     depth = info.depth;
     framesize = 0;
 
+    // 1. 打开文件（支持标准输入"-"）
     ifs = NULL;
     if (!strcmp(info.filename, "-"))
     {
@@ -68,6 +78,8 @@ Y4MInput::Y4MInput(InputFileInfo& info, bool alpha, int format)
     }
     else
         ifs = x265_fopen(info.filename, "rb");
+
+    // 2. 解析 Y4M 头部
     if (ifs && !ferror(ifs) && parseHeader())
     {
         if (format == 1) width /= 2;
@@ -174,7 +186,7 @@ bool Y4MInput::parseHeader()
             // read parameter identifier
             switch (fgetc(ifs))
             {
-            case 'W':
+            case 'W': // 宽度
                 width = 0;
                 while ((c = fgetc(ifs)) != EOF)
                 {
@@ -184,7 +196,7 @@ bool Y4MInput::parseHeader()
                         width = width * 10 + (c - '0');
                 }
                 break;
-            case 'H':
+            case 'H': // 高度
                 height = 0;
                 while ((c = fgetc(ifs)) != EOF)
                 {

@@ -127,7 +127,8 @@ inline int getICRateLessVlc(uint32_t absLevel, int32_t diffLevel, const uint32_t
 
     uint32_t symbol = diffLevel;
     uint32_t prefLen = (symbol >> absGoRice) + 1;
-    uint32_t numBins = fastMin(prefLen + absGoRice, 8 /* g_goRicePrefixLen[absGoRice] + absGoRice */);
+    // 8: g_goRicePrefixLen[absGoRice] + absGoRice
+    uint32_t numBins = fastMin(prefLen + absGoRice, 8);
 
     rate = numBins << 15;
 
@@ -135,7 +136,13 @@ inline int getICRateLessVlc(uint32_t absLevel, int32_t diffLevel, const uint32_t
 }
 
 /* Calculates the cost for specific absolute transform level */
-inline uint32_t getICRateCost(uint32_t absLevel, int32_t diffLevel, const int* greaterOneBits, const int* levelAbsBits, uint32_t absGoRice, const uint32_t c1c2Rate)
+static inline
+uint32_t getICRateCost(uint32_t       absLevel,
+                       int32_t        diffLevel,
+                       const int*     greaterOneBits,
+                       const int*     levelAbsBits,
+                       uint32_t       absGoRice,
+                       const uint32_t c1c2Rate)
 {
     X265_CHECK(absLevel, "absLevel should not be zero\n");
 
@@ -394,8 +401,16 @@ uint32_t Quant::signBitHidingHDQ(int16_t* coeff, int32_t* deltaU, uint32_t numSi
     return numSig;
 }
 
-uint32_t Quant::transformNxN(const CUData& cu, const pixel* fenc, uint32_t fencStride, const int16_t* residual, uint32_t resiStride,
-                             coeff_t* coeff, uint32_t log2TrSize, TextType ttype, uint32_t absPartIdx, bool useTransformSkip)
+uint32_t Quant::transformNxN(const CUData& cu,
+                             const pixel* fenc,
+                             uint32_t fencStride,
+                             const int16_t* residual,
+                             uint32_t resiStride,
+                             coeff_t* coeff,
+                             uint32_t log2TrSize,
+                             TextType ttype,
+                             uint32_t absPartIdx,
+                             bool useTransformSkip)
 {
     const uint32_t sizeIdx = log2TrSize - 2;
 
@@ -479,7 +494,14 @@ uint32_t Quant::transformNxN(const CUData& cu, const pixel* fenc, uint32_t fencS
     }
 }
 
-uint64_t Quant::ssimDistortion(const CUData& cu, const pixel* fenc, uint32_t fStride, const pixel* recon, intptr_t rstride, uint32_t log2TrSize, TextType ttype, uint32_t absPartIdx)
+uint64_t Quant::ssimDistortion(const CUData& cu,
+                               const pixel* fenc,
+                               uint32_t     fStride,
+                               const pixel* recon,
+                               intptr_t     rstride,
+                               uint32_t     log2TrSize,
+                               TextType     ttype,
+                               uint32_t     absPartIdx)
 {
     static const int ssim_c1 = (int)(.01 * .01 * PIXEL_MAX * PIXEL_MAX * 64 + .5); // 416
     static const int ssim_c2 = (int)(.03 * .03 * PIXEL_MAX * PIXEL_MAX * 64 * 63 + .5); // 235963

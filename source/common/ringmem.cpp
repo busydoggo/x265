@@ -198,7 +198,7 @@ namespace X265_NS {
 
             close(shrfd);
             if (pool == MAP_FAILED)
-            {               
+            {
                 return false;
             }
 
@@ -209,7 +209,7 @@ namespace X265_NS {
             {
                 memset(pool, 0, shrMemSize);
             }
-            
+
             m_shrMem = reinterpret_cast<ShrMemCtrl *>(pool);
             m_dataPool = reinterpret_cast<uint8_t *>(pool) + sizeof(ShrMemCtrl);
             m_itemSize = itemSize;
@@ -278,7 +278,7 @@ namespace X265_NS {
                 m_itemSize = 0;
                 m_itemCnt = 0;
             }
-            
+
             if (m_protectRW)
             {
                 m_protectRW = false;

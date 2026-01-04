@@ -75,16 +75,16 @@ typedef enum
     NAL_UNIT_CODED_SLICE_IDR_W_RADL,
     NAL_UNIT_CODED_SLICE_IDR_N_LP,
     NAL_UNIT_CODED_SLICE_CRA,
-    NAL_UNIT_VPS = 32,
-    NAL_UNIT_SPS,
-    NAL_UNIT_PPS,
+    NAL_UNIT_VPS = 32,                      // 视屏参数集
+    NAL_UNIT_SPS,                           // 序列参数集
+    NAL_UNIT_PPS,                           // 图像参数集
     NAL_UNIT_ACCESS_UNIT_DELIMITER,
     NAL_UNIT_EOS,
     NAL_UNIT_EOB,
     NAL_UNIT_FILLER_DATA,
     NAL_UNIT_PREFIX_SEI,
     NAL_UNIT_SUFFIX_SEI,
-    NAL_UNIT_UNSPECIFIED = 62,
+    NAL_UNIT_UNSPECIFIED = 62,              // 未指定的网络抽象层单元
     NAL_UNIT_INVALID = 64,
 } NalUnitType;
 
@@ -698,12 +698,15 @@ static const x265_cli_csp x265_cli_csps[] =
     { 2, { 0, 0 },    { 0, 0 } },    /* nv16 */
 };
 
-/* rate tolerance method */
+
+/* 码率控制模式
+ * rate tolerance method */
 typedef enum
 {
-    X265_RC_ABR,
-    X265_RC_CQP,
-    X265_RC_CRF
+    X265_RC_ABR,        // Average Bit Rate - 平均码率控制
+    X265_RC_CQP,        // Constant Quantization Parameter - 恒定量化参数
+    // 本地存储、视频制作、档案保存、质量优先的应用
+    X265_RC_CRF         // Constant Rate Factor - 恒定码率因子
 } X265_RC_METHODS;
 
 /* slice type statistics */
@@ -1273,9 +1276,9 @@ typedef struct x265_param
      * each keyframe. Default false */
     int       bRepeatHeaders;
 
-    /* Flag indicating whether the encoder should generate start codes (Annex B
-     * format) or length (file format) before NAL units. Default true, Annex B.
-     * Muxers should set this to the correct value */
+    /* 标志位，指示编码器应该在NAL单元前生成起始码（Annex B格式）
+     * 还是长度前缀（文件格式）。默认值为true，即使用Annex B格式。
+     * 多路复用器（Muxer）应该将此设置为正确的值 */
     int       bAnnexB;
 
     /* Flag indicating whether the encoder should emit an Access Unit Delimiter
@@ -1705,6 +1708,17 @@ typedef struct x265_param
          * bitrate is specified on the command line, ABR is implied. Default 0 */
         int       bitrate;
 
+        // Quantizer Compression Factor（量化器压缩因子）, 用于调整基于帧复杂度（由前瞻分析测量）的量化器权重
+        // // qCompress 控制码率分配的灵活性
+        // 范围：0.0 到 1.0，默认值：0.6
+        // 工作原理：
+        // 1. 前瞻分析（lookahead）测量每帧的复杂度（运动、纹理等）
+        // 2. 根据复杂度计算每帧的目标QP（量化参数）
+        // 3. qCompress 决定QP变化的幅度
+        // 实际QP = base_QP + (complexity_weight × qCompress × QP_range)
+        // 其中：
+        // - QP_range 是允许的QP变化范围
+        // - qCompress 控制复杂度权重的影响程度
         /* qComp sets the quantizer curve compression factor. It weights the frame
          * quantizer based on the complexity of residual (measured by lookahead).
          * Default value is 0.6. Increasing it to 1 will effectively generate CQP */

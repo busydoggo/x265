@@ -88,6 +88,7 @@ namespace Level {
         HIGH = 1,
     };
 
+    // HEVC/H.265 标准等级规格表
     enum Name
     {
         NONE = 0,
@@ -159,33 +160,102 @@ struct TimingInfo
     uint32_t timeScale;
 };
 
+/**
+ * VPS - Video Parameter Set (视频参数集)
+ * 作用：包含整个视频序列的参数，适用于所有层、子层和图像
+ * 在HEVC/H.265标准中，VPS是一个重要的语法结构，描述视频的多层特性
+ */
 struct VPS
 {
+    // HRD - Hypothetical Reference Decoder (假设参考解码器) 信息
+    // 用于定义解码器的缓冲模型和时序要求
     HRDInfo          hrdParameters;
+    // PTL - Profile, Tier, Level (档次、层、等级) 信息
+    // 描述视频流的编码档次、层级和等级限制
     ProfileTierLevel ptl;
+
+    // 最大时间子层数 (Maximum Temporal Sub-layers)
+    // 表示视频的时间可伸缩性层数，范围1-7
     uint32_t         maxTempSubLayers;
+
+    // 重排序图像数量 (Number of Reordered Pictures)
+    // 对于每个时间子层，解码过程中允许重排序的图像最大数量
     uint32_t         numReorderPics[MAX_T_LAYERS];
+
+    // 最大解码图像缓冲区大小 (Maximum Decoded Picture Buffer)
+    // 对于每个时间子层，解码器需要缓冲的图像最大数量
     uint32_t         maxDecPicBuffering[MAX_T_LAYERS];
+
+    // 最大延迟增加量 (Maximum Latency Increase)
+    // 对于每个时间子层，相对于最低子层的最大延迟增加
     uint32_t         maxLatencyIncrease[MAX_T_LAYERS];
+
+    // 层数 (Number of Layers)
+    // 视频中的总编码层数，用于可伸缩视频编码
     int              m_numLayers;
+
+    // 视图数 (Number of Views)
+    // 用于多视图/立体视频编码，表示不同的视角数量
     int              m_numViews;
+
+    // VPS扩展标志 (VPS Extension Flag)
+    // 指示是否存在VPS扩展数据
     bool             vps_extension_flag;
 
+// 条件编译：当启用ALPHA通道或多视图功能时
 #if (ENABLE_ALPHA || ENABLE_MULTIVIEW)
+    // 分割标志 (Splitting Flag)
+    // 指示层是否可以被分割
     bool             splitting_flag;
+
+    // 可伸缩性掩码 (Scalability Mask)
+    // 位掩码，标识支持的可伸缩性类型
+    // MAX_VPS_NUM_SCALABILITY_TYPES = 16 (最大可伸缩性类型数)
     int              m_scalabilityMask[MAX_VPS_NUM_SCALABILITY_TYPES];
+
+    // 可伸缩性类型数量 (Scalability Types Count)
+    // 实际使用的可伸缩性类型数量
     int              scalabilityTypes;
+
+    // 维度ID长度 (Dimension ID Length)
+    // 每个可伸缩性类型的维度标识符长度（比特数）
     uint8_t          m_dimensionIdLen[MAX_VPS_NUM_SCALABILITY_TYPES];
+
+    // 维度标识符 (Dimension ID)
+    // [层索引][可伸缩性类型索引]
+    // MAX_VPS_LAYER_ID_PLUS1 = 65 (最大层ID+1)
     uint8_t          m_dimensionId[MAX_VPS_LAYER_ID_PLUS1][MAX_VPS_NUM_SCALABILITY_TYPES];
+
+    // NAL单元头层ID存在标志 (NAL Unit Header Layer ID Present Flag)
+    // 指示NAL单元头中是否包含层ID
     bool             m_nuhLayerIdPresentFlag;
+
+    // NAL单元头中的层ID (Layer ID in NAL Unit Header)
+    // 每个层在NAL单元头中的标识符
     uint8_t          m_layerIdInNuh[MAX_VPS_LAYER_ID_PLUS1];
+
+    // VPS中的层ID (Layer ID in VPS)
+    // 每个层在VPS中的内部标识符
     uint8_t          m_layerIdInVps[MAX_VPS_LAYER_ID_PLUS1];
+
+    // 视图ID长度 (View ID Length)
+    // 视图标识符的比特长度
     int              m_viewIdLen;
+
+    // VPS层集数量减1 (VPS Number of Layer Sets Minus 1)
+    // 层集总数减1，层集是一组可解码层
     int              m_vpsNumLayerSetsMinus1;
+
+    // ID列表中的层数 (Number of Layers in ID List)
+    // 每个层集中包含的层数量
     int              m_numLayersInIdList[1023];
 #endif
 
+// 条件编译：当启用多视图功能时
 #if ENABLE_MULTIVIEW
+    // 层ID包含标志 (Layer ID Included Flag)
+    // 指示特定层是否包含在层集中
+    // 这是一个二维数组的简化表示，实际应为 m_layerIdIncludedFlag[层集索引][层索引]
     int              m_layerIdIncludedFlag;
 #endif
 };

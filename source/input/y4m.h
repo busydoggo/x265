@@ -24,6 +24,7 @@
 #ifndef X265_Y4M_H
 #define X265_Y4M_H
 
+#include <stdint.h>
 #include "input.h"
 #include "threading.h"
 #include <fstream>

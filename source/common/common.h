@@ -62,10 +62,10 @@
 #define PROFILE_RESUME()     __itt_resume()
 #else
 #define ProfileScopeEvent(x)
-#define THREAD_NAME(n,i)
-#define PROFILE_INIT()
-#define PROFILE_PAUSE()
-#define PROFILE_RESUME()
+#define THREAD_NAME(n,i)        // 性能分析未启用时，宏为空
+#define PROFILE_INIT()          // 性能分析未启用时，宏为空
+#define PROFILE_PAUSE()         // 性能分析未启用时，宏为空
+#define PROFILE_RESUME()        // 性能分析未启用时，宏为空
 #endif
 
 #define FENC_STRIDE 64

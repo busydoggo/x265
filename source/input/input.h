@@ -24,12 +24,14 @@
 #ifndef X265_INPUT_H
 #define X265_INPUT_H
 
-#define MIN_FRAME_WIDTH 64
-#define MAX_FRAME_WIDTH 16384
-#define MIN_FRAME_HEIGHT 64
-#define MAX_FRAME_HEIGHT 8704
-#define MIN_FRAME_RATE 1
-#define MAX_FRAME_RATE 300
+#define MIN_FRAME_WIDTH     64
+#define MIN_FRAME_HEIGHT    64
+
+#define MAX_FRAME_WIDTH     16384
+#define MAX_FRAME_HEIGHT    8704
+
+#define MIN_FRAME_RATE      1
+#define MAX_FRAME_RATE      300
 
 #include "common.h"
 

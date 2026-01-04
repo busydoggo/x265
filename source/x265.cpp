@@ -270,6 +270,7 @@ static bool setRefContext(CLIOptions cliopt[], uint32_t numEncodes)
 int main(int argc, char **argv)
 {
 #if HAVE_VLD
+    // Visual leak detector
     // This uses Microsoft's proprietary WCHAR type, but this only builds on Windows to start with
     VLDSetReportOptions(VLD_OPT_REPORT_TO_DEBUGGER | VLD_OPT_REPORT_TO_FILE, L"x265_leaks.txt");
 #endif
@@ -359,6 +360,7 @@ int main(int argc, char **argv)
 #endif
 
 #if HAVE_VLD
+    // Visual leak detector
     assert(VLDReportLeaks() == 0);
 #endif
 

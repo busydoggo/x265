@@ -2091,49 +2091,92 @@ void x265_print_params(x265_param* param)
     x265_log(param, X265_LOG_INFO, "Residual QT: max TU size, max depth : %d / %d inter / %d intra\n",
              param->maxTUSize, param->tuQTMaxInterDepth, param->tuQTMaxIntraDepth);
 
+    // 如果启用了HME（分层运动估计）
     if (param->bEnableHME)
+        // 输出HME的三个层级参数
         x265_log(param, X265_LOG_INFO, "HME L0,1,2 / range / subpel / merge : %s, %s, %s / %d / %d / %d\n",
-            x265_motion_est_names[param->hmeSearchMethod[0]], x265_motion_est_names[param->hmeSearchMethod[1]], x265_motion_est_names[param->hmeSearchMethod[2]], param->searchRange, param->subpelRefine, param->maxNumMergeCand);
-    else
-        x265_log(param, X265_LOG_INFO, "ME / range / subpel / merge         : %s / %d / %d / %d\n",
-            x265_motion_est_names[param->searchMethod], param->searchRange, param->subpelRefine, param->maxNumMergeCand);
+        x265_motion_est_names[param->hmeSearchMethod[0]],  // 层级0的搜索方法
+        x265_motion_est_names[param->hmeSearchMethod[1]],  // 层级1的搜索方法
+        x265_motion_est_names[param->hmeSearchMethod[2]],  // 层级2的搜索方法
+        param->searchRange,     // 搜索范围
+        param->subpelRefine,    // 亚像素精度优化
+        param->maxNumMergeCand);// 最大Merge候选数
+    else {
+        // 如果未启用HME，输出普通运动估计参数
+        x265_log(param, X265_LOG_INFO, "运动估计方法              : %s\n", x265_motion_est_names[param->searchMethod]);
+        x265_log(param, X265_LOG_INFO, "运动估计搜索范围          : %d\n", param->searchRange);    // 搜索范围
+        x265_log(param, X265_LOG_INFO, "运动估计亚像素精度优化    : %d\n", param->subpelRefine);   // 亚像素精度优化
+        x265_log(param, X265_LOG_INFO, "运动估计最大合并候选数    : %d\n",param->maxNumMergeCand); // 最大Merge候选数
+    }
 
-    if (param->scenecutThreshold && param->keyframeMax != INT_MAX) 
-        x265_log(param, X265_LOG_INFO, "Keyframe min / max / scenecut / bias  : %d / %d / %d / %.2lf \n",
-                 param->keyframeMin, param->keyframeMax, param->scenecutThreshold, param->scenecutBias * 100);
-    else if (param->bHistBasedSceneCut && param->keyframeMax != INT_MAX) 
+    if (param->scenecutThreshold && param->keyframeMax != INT_MAX) {
+        x265_log(param, X265_LOG_INFO, "关键帧最小间隔            : %d\n", param->keyframeMin);
+        x265_log(param, X265_LOG_INFO, "关键帧最大间隔            : %d\n", param->keyframeMax);
+        x265_log(param, X265_LOG_INFO, "关键帧场景切换敏感度      : %d\n", param->scenecutThreshold);
+        x265_log(param, X265_LOG_INFO, "关键帧场景切换偏差        : %.2lf\n", param->scenecutBias * 100);
+    }
+    else if (param->bHistBasedSceneCut && param->keyframeMax != INT_MAX) {
         x265_log(param, X265_LOG_INFO, "Keyframe min / max / scenecut  : %d / %d / %d\n",
                  param->keyframeMin, param->keyframeMax, param->bHistBasedSceneCut);
-    else if (param->keyframeMax == INT_MAX)
+    }
+    else if (param->keyframeMax == INT_MAX) {
         x265_log(param, X265_LOG_INFO, "Keyframe min / max / scenecut       : disabled\n");
+    }
 
+    // Cb = Chrominance Blue（蓝色色度分量）
+    // Cr = Chrominance Red（红色色度分量）
+    // QP = Quantization Parameter（量化参数）, 控制DCT系数的量化步长
+    // QP值每增加6，量化步长翻倍，码率减半
+    // QP偏移 = 色度QP - 亮度QP// QP值每增加6，量化步长翻倍，码率减半
+    // QP偏移 = 色度QP - 亮度QP
     if (param->cbQpOffset || param->crQpOffset)
         x265_log(param, X265_LOG_INFO, "Cb/Cr QP Offset                     : %d / %d\n", param->cbQpOffset, param->crQpOffset);
 
+    // TU = Transform Unit（变换单元）
     if (param->rdPenalty)
         x265_log(param, X265_LOG_INFO, "Intra 32x32 TU penalty type         : %d\n", param->rdPenalty);
 
-    x265_log(param, X265_LOG_INFO, "Lookahead / bframes / badapt        : %d / %d / %d\n", param->lookaheadDepth, param->bframes, param->bFrameAdaptive);
-    x265_log(param, X265_LOG_INFO, "b-pyramid / weightp / weightb       : %d / %d / %d\n",
-             param->bBPyramid, param->bEnableWeightedPred, param->bEnableWeightedBiPred);
-    x265_log(param, X265_LOG_INFO, "References / ref-limit  cu / depth  : %d / %s / %s\n",
-             param->maxNumReferences, (param->limitReferences & X265_REF_LIMIT_CU) ? "on" : "off",
-             (param->limitReferences & X265_REF_LIMIT_DEPTH) ? "on" : "off");
+    x265_log(param, X265_LOG_INFO, "前瞻深度                  : %d\n", param->lookaheadDepth);
+    x265_log(param, X265_LOG_INFO, "双向预测帧                : %d\n", param->bframes);
+    x265_log(param, X265_LOG_INFO, "B帧自适应决策             : %d\n", param->bFrameAdaptive);
+    // 三种模式：
+    // 0: None - 固定B帧间隔（如IBBPBBP...）
+    // 1: Fast - 快速决策，基于简单统计
+    // 2: Optimal - 完全决策，基于率失真优化
 
-    if (param->rc.aqMode)
-        x265_log(param, X265_LOG_INFO, "AQ: mode / str / qg-size / cu-tree  : %d / %0.1f / %d / %d\n", param->rc.aqMode,
-                 param->rc.aqStrength, param->rc.qgSize, param->rc.cuTree);
+    x265_log(param, X265_LOG_INFO, "双向预测帧金字塔          : %d\n", param->bBPyramid);
+    x265_log(param, X265_LOG_INFO, "P帧加权预测               : %d\n", param->bEnableWeightedPred);
+    x265_log(param, X265_LOG_INFO, "B帧加权预测               : %d\n", param->bEnableWeightedBiPred);
+
+    // 编码当前帧时可以参考的先前已编码帧
+    // HEVC最多支持16个参考帧
+    x265_log(param, X265_LOG_INFO, "参考帧数量                : %d\n", param->maxNumReferences);
+    x265_log(param, X265_LOG_INFO, "编码单元限制参考帧        : %s\n", (param->limitReferences & X265_REF_LIMIT_CU) ? "on" : "off");
+    x265_log(param, X265_LOG_INFO, "深度限制参考帧            : %s\n", (param->limitReferences & X265_REF_LIMIT_CU) ? "on" : "off");
+
+    // 自适应量化(Adaptive Quantization)：模式/强度/量化组大小/编码单元树
+    if (param->rc.aqMode) {
+        x265_log(param, X265_LOG_INFO, "自适应量化模式            : %d\n", param->rc.aqMode);
+        x265_log(param, X265_LOG_INFO, "自适应量化强度            : %0.1f\n", param->rc.aqStrength);
+        x265_log(param, X265_LOG_INFO, "自适应量化组大小          : %d\n", param->rc.qgSize);   // Quantization Group
+        x265_log(param, X265_LOG_INFO, "自适应量化编码单元树      : %d\n", param->rc.cuTree);   // Coding Unit tree（编码单元树）
+    }
 
     if (param->bLossless)
         x265_log(param, X265_LOG_INFO, "Rate Control                        : Lossless\n");
     else switch (param->rc.rateControlMode)
     {
     case X265_RC_ABR:
-        x265_log(param, X265_LOG_INFO, "Rate Control / qCompress            : ABR-%d kbps / %0.2f\n", param->rc.bitrate, param->rc.qCompress); break;
+        x265_log(param, X265_LOG_INFO, "码率控制                  : ABR-%d kbps\n", param->rc.bitrate);
+        x265_log(param, X265_LOG_INFO, "量化压缩因子              : %0.2f\n", param->rc.qCompress);
+        break;
     case X265_RC_CQP:
-        x265_log(param, X265_LOG_INFO, "Rate Control                        : CQP-%d\n", param->rc.qp); break;
+        x265_log(param, X265_LOG_INFO, "码率控制                  : CQP-%d\n", param->rc.qp);
+        break;
     case X265_RC_CRF:
-        x265_log(param, X265_LOG_INFO, "Rate Control / qCompress            : CRF-%0.1f / %0.2f\n", param->rc.rfConstant, param->rc.qCompress); break;
+        x265_log(param, X265_LOG_INFO, "码率控制                  : CRF-%0.1f\n", param->rc.rfConstant);
+        x265_log(param, X265_LOG_INFO, "量化压缩因子              : %0.2f\n", param->rc.qCompress);
+        break;
     }
 
     if (param->rc.vbvBufferSize)
@@ -2145,7 +2188,7 @@ void x265_print_params(x265_param* param)
             x265_log(param, X265_LOG_INFO, "VBV/HRD buffer / max-rate / init    : %d / %d / %.3f\n",
             param->rc.vbvBufferSize, param->rc.vbvMaxBitrate, param->rc.vbvBufferInit);
     }
-    
+
     char buf[80] = { 0 };
     char tmp[40];
 #define TOOLOPT(FLAG, STR) if (FLAG) appendtool(param, buf, sizeof(buf), STR);

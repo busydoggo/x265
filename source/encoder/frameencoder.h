@@ -251,9 +251,9 @@ public:
     Frame**                  m_retFrameBuffer;
     NoiseReduction*          m_nr;
     ThreadLocalData*         m_tld; /* for --no-wpp */
-    Bitstream*               m_outStreams;
+    Bitstream*               m_outStreams;                  // 子码流数组
     Bitstream*               m_backupStreams;
-    uint32_t*                m_substreamSizes;
+    uint32_t*                m_substreamSizes;              // 每个子码流的大小
 
     CUGeom*                  m_cuGeoms;
     uint32_t*                m_ctuGeomMap;
